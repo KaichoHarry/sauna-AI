@@ -2,7 +2,7 @@
 
 - プロジェクト：sauna-AI
 - 作成日：2026-12-09（Sprint 1）
-- 更新：v0.3 recommendations・session_sets・reviews に user_id を追加（RLS用）／v0.2 ホームで「今のあなたにおすすめのサウナ」を表示する流れに変更。職業を保留し、運動習慣を追加
+- 更新：v0.3 recommendations・session_sets・reviews に user_id を追加（RLS用）、mobile のコードを src/ 配下に変更／v0.2 ホームで「今のあなたにおすすめのサウナ」を表示する流れに変更。職業を保留し、運動習慣を追加
 - 前提：[要件定義書](./requirements.md)
 
 ---
@@ -329,16 +329,17 @@ sauna-AI/
 │   ├── design.md
 │   ├── sprints/            # S1.md, S2.md …（スプリントごとの記録）
 │   └── feedback/           # テスト・フィードバックの記録
-├── mobile/                 # Expoアプリ
-│   ├── app/                #   画面（expo-router のファイルベースルーティング）
-│   │   ├── (onboarding)/   #     S01〜S04
-│   │   ├── index.tsx       #     S05 ホーム（おすすめサウナ）
-│   │   ├── facility/[id].tsx #   S06 施設詳細・チェックイン
-│   │   ├── plan.tsx        #     S07 入り方の提案
-│   │   ├── session.tsx     #     S08
-│   │   └── review.tsx      #     S09
-│   ├── components/
-│   ├── lib/                #   supabaseクライアント、利用シーン推定など
+├── mobile/                 # Expoアプリ（Expo SDK 58 の標準構成に合わせて src/ 配下に置く）
+│   ├── src/
+│   │   ├── app/            #   画面（expo-router のファイルベースルーティング）
+│   │   │   ├── (onboarding)/ #   S01〜S04
+│   │   │   ├── index.tsx   #     S05 ホーム（おすすめサウナ）
+│   │   │   ├── facility/[id].tsx # S06 施設詳細・チェックイン
+│   │   │   ├── plan.tsx    #     S07 入り方の提案
+│   │   │   ├── session.tsx #     S08
+│   │   │   └── review.tsx  #     S09
+│   │   ├── components/
+│   │   └── lib/            #   supabaseクライアント、安全上限、利用シーン推定など
 │   └── app.json
 ├── backend/
 │   └── supabase/
