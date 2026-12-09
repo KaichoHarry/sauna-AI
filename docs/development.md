@@ -47,6 +47,9 @@ cp mobile/.env.production.example  mobile/.env.production
 
 ## 4. ローカルの Supabase
 
+Supabase CLI はグローバルに入れず、`npx supabase …` で実行する（下のコマンドの `supabase` は `npx supabase` と読み替える）。
+`supabase start` は Docker イメージをいくつも取得するため、ディスクに数GBの空きが必要。
+
 ```
 cd backend
 supabase start      # Docker（OrbStack など）が必要
