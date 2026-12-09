@@ -1,8 +1,8 @@
-# 全体設計書（ドラフト v0.2）
+# 全体設計書（ドラフト v0.3）
 
 - プロジェクト：sauna-AI
 - 作成日：2026-12-09（Sprint 1）
-- 更新：v0.2 ホームで「今のあなたにおすすめのサウナ」を表示する流れに変更。職業を保留し、運動習慣を追加
+- 更新：v0.3 recommendations・session_sets・reviews に user_id を追加（RLS用）／v0.2 ホームで「今のあなたにおすすめのサウナ」を表示する流れに変更。職業を保留し、運動習慣を追加
 - 前提：[要件定義書](./requirements.md)
 
 ---
@@ -179,6 +179,7 @@ erDiagram
 | 列 | 型 | 説明 |
 |---|---|---|
 | id | uuid PK | |
+| user_id | uuid | RLS用（checkin の持ち主と同じ） |
 | checkin_id | uuid | |
 | facility_id | uuid | |
 | rank | int | 表示順位 |
@@ -191,8 +192,10 @@ erDiagram
 | テーブル | 主な列 |
 |---|---|
 | sessions | id, user_id, checkin_id, facility_id, started_at, ended_at, followed_plan（提案どおりか） |
-| session_sets | session_id, set_no, sauna_sec, water_sec, rest_sec, sauna_temp_c, water_temp_c |
-| reviews | session_id, totonoi（1〜5）, satisfaction（1〜5）, discomfort（のぼせ・めまい等の配列）, memo |
+| session_sets | session_id, user_id, set_no, sauna_sec, water_sec, rest_sec, sauna_temp_c, water_temp_c |
+| reviews | session_id, user_id, totonoi（1〜5）, satisfaction（1〜5）, discomfort（のぼせ・めまい等の配列）, memo |
+
+`recommendations`・`session_sets`・`reviews` は親テーブルからたどれるが、RLS を `user_id = auth.uid()` の1条件で書けるように `user_id` を持たせる。
 
 **model_params**（学習結果）
 | 列 | 型 | 説明 |
