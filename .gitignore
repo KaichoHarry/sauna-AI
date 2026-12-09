@@ -1,7 +1,9 @@
-# 環境変数・秘密情報
+# 環境変数・秘密情報（*.example だけGitで管理する）
 .env
 .env.*
-!.env.example
+**/.env
+**/.env.*
+!**/*.example
 
 # 学習データ（個人の入浴ログ・心拍を含むため管理外）
 ml/data/*
