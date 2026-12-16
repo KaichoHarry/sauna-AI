@@ -66,3 +66,54 @@ supabase functions deploy recommend-facilities recommend-plan
 supabase secrets set --env-file supabase/.env.production
 cd ../mobile && eas update --branch production    # アプリの更新を配信（.env.production を使用）
 ```
+
+## 6. メンバーのスマホへの配布（授業期間）
+
+授業期間はストアに出さず、メンバーのスマホで動かすことを目標にする（Apple Developer Program には入らない）。
+
+| 端末 | 方法 | 費用・条件 |
+|---|---|---|
+| Android | EAS Build で APK を作り、ダウンロードリンクを配る（`preview` プロファイル） | 無料。メンバーは「提供元不明のアプリ」を許可して入れる |
+| iPhone | Expo Go で、EAS Update で配信した版を開く | 無料。App Store の Expo Go は最新の SDK しか動かないので、Expo の新しい SDK が出たら追従が必要 |
+
+アプリの識別子：`com.kaichoharry.saunaai`（iOS の bundleIdentifier・Android の package。あとから変えない）
+
+### 6.1 初回だけ行う準備（人間が行う）
+
+1. **クラウドの Supabase プロジェクト**を作る（リージョンは Tokyo）。
+   - `cd backend && npx supabase link --project-ref <project-ref>`
+   - `npx supabase db push` でテーブル定義と RLS を反映する
+   - Authentication → Sign In / Providers で **Anonymous sign-ins を有効**にする
+   - 施設データは seed ではなく、取り込みスクリプトで入れる（seed.sql はローカル専用）
+2. **Expo のアカウント**でログインし、プロジェクトを作る。
+   - `cd mobile && npx eas-cli@latest login`
+   - `npx eas-cli@latest init`（`app.json` に projectId が入る → コミットする）
+   - `npx eas-cli@latest update:configure`（`runtimeVersion` と `updates.url` が入る → コミットする）
+3. **EAS の環境変数**に、クラウドの Supabase の値を登録する（`preview` と `production` の両方）。
+   EAS Build は `.env.*`（Git 管理外）を送らないため、ここに登録した値がアプリに入る。
+   - `EXPO_PUBLIC_SUPABASE_URL`、`EXPO_PUBLIC_SUPABASE_ANON_KEY`（anon key は公開前提のキー。service_role は登録しない）
+   - 例：`npx eas-cli@latest env:create --environment preview --name EXPO_PUBLIC_SUPABASE_URL --value https://<project-ref>.supabase.co --visibility plaintext`
+
+### 6.2 Android：APK を配る
+
+```
+cd mobile
+npx eas-cli@latest build -p android --profile preview
+```
+
+ビルドが終わるとリンクと QR コードが出る。メンバーはスマホでリンクを開き、APK をダウンロードして入れる。
+2回目以降、JS だけの変更なら APK を作り直さず `eas update --channel preview` で届けられる（ネイティブの変更・依存の追加をしたときは APK を作り直す）。
+
+### 6.3 iPhone：Expo Go で開く
+
+```
+cd mobile
+npx eas-cli@latest update --channel preview --environment preview --message "変更内容"
+```
+
+メンバーは App Store から Expo Go を入れ、配信した版を開く（expo.dev のプロジェクトの Updates ページに出る QR コードを読み取る）。
+**この流れは初回に実際に試して、手順をここに追記する**（Expo Go で開ける条件が公式ドキュメントに詳しく書かれていないため）。
+
+### 6.4 注意
+- Expo Go では Expo Go に入っているネイティブモジュールしか使えない。心拍連携（HealthKit）など独自のネイティブコードを入れる段階で、iPhone は TestFlight（有料アカウント）に切り替える
+- `eas build`・`eas update` は人間が実行する（CLAUDE.md）
