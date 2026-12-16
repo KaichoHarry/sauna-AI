@@ -5,9 +5,9 @@
 | 環境 | アプリの起動 | 接続先 Supabase | 読み込まれる env |
 |---|---|---|---|
 | ローカル開発 | `npx expo start` | ローカル（`supabase start`、Docker上） | `mobile/.env.development`（＋ `.env.development.local`） |
-| 本番（配布） | `eas update` | クラウドの Supabase プロジェクト | `mobile/.env.production` |
+| 配布（メンバーのスマホ） | `eas build`／`eas update` | クラウドの Supabase プロジェクト | **EAS の環境変数**（`preview`／`production`、§6.1） |
 
-Expo CLI はコマンドによって読み込む env ファイルを自動で切り替える（`expo start` は development、`expo export`／`eas update` は production）。
+`expo start` は `mobile/.env.development` を自動で読み込む。`eas build`／`eas update --environment …` は、Git 管理外の `.env.*` ではなく EAS に登録した環境変数を使う。`mobile/.env.production` は、手元で `expo export` してクラウドにつながるか確かめたいときだけ使う。
 
 ## 2. env ファイルの置き場所
 
@@ -60,11 +60,18 @@ supabase functions serve   # Edge Functions をローカルで起動
 
 ## 5. 本番への反映
 
+すべて人間が実行する（CLAUDE.md）。初回の準備は §6.1 を参照。
+
 ```
-cd backend && supabase db push                     # テーブル定義を本番に反映
-supabase functions deploy recommend-facilities recommend-plan
-supabase secrets set --env-file supabase/.env.production
-cd ../mobile && eas update --branch production    # アプリの更新を配信（.env.production を使用）
+cd backend
+npx supabase db push                                            # テーブル定義・RLS をクラウドに反映
+npx supabase functions deploy recommend-facilities recommend-plan
+npx supabase secrets set --env-file supabase/.env.production    # Edge Functions のシークレット
+
+cd ../mobile
+npx eas-cli@latest update --channel preview --environment preview --message "変更内容"
+#   アプリの更新を配信する。EAS の環境変数（preview）の値が入る（§6.1 の 3）
+#   授業期間のメンバー配布は preview チャンネル。ストア公開後は production を使う
 ```
 
 ## 6. メンバーのスマホへの配布（授業期間）
