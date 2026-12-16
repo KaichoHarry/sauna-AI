@@ -64,7 +64,7 @@ supabase functions serve   # Edge Functions をローカルで起動
 
 ```
 cd backend
-npx supabase db push                                            # テーブル定義・RLS をクラウドに反映
+npx supabase db push --remote                                   # テーブル定義・RLS をクラウドに反映（--remote がないとローカルに送られる）
 npx supabase functions deploy recommend-facilities recommend-plan
 npx supabase secrets set --env-file supabase/.env.production    # Edge Functions のシークレット
 
@@ -88,8 +88,12 @@ npx eas-cli@latest update --channel preview --environment preview --message "変
 ### 6.1 初回だけ行う準備（人間が行う）
 
 1. **クラウドの Supabase プロジェクト**を作る（リージョンは Tokyo）。
-   - `cd backend && npx supabase link --project-ref <project-ref>`
-   - `npx supabase db push` でテーブル定義と RLS を反映する
+   - `backend/` で `npx supabase login` → `npx supabase link --project-ref xxxxxxxxxxxxxxxxxxxx`
+     （xxxx… はダッシュボードの URL `…/project/` の後ろの英字20文字。`<` `>` は付けない）
+   - `npx supabase db push --remote` でテーブル定義と RLS を反映する
+     - **`--remote` を付けないと、ローカルの DB に送られる**（Supabase CLI v3 の既定）
+     - 出力の1行目が `Target: project sauna-ai (…)` になっていることを確かめてから `Y` を押す
+   - プロジェクト作成時の「Data access」は3つともオン（Data API・新しいテーブルへの API 権限の付与・新しいテーブルでの RLS の有効化）
    - Authentication → Sign In / Providers で **Anonymous sign-ins を有効**にする
    - 施設データは seed ではなく、取り込みスクリプトで入れる（seed.sql はローカル専用）
 2. **Expo のアカウント**でログインし、プロジェクトを作る。
